@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STORYWIRE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0a0612;color:#efe9f7;font-family:'Outfit',sans-serif;min-height:100vh;min-height:100dvh;overflow:hidden;
+background-image:radial-gradient(900px 500px at 15% -10%,rgba(124,58,237,.25),transparent 60%),radial-gradient(700px 500px at 110% 110%,rgba(217,70,239,.14),transparent 60%)}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.wrap{padding:max(16px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;flex:1;min-height:0;width:100%;max-width:560px;margin:0 auto}
+h1{font-size:44px;font-weight:800;letter-spacing:1px;line-height:1}
+h1 .g{background:linear-gradient(90deg,#a78bfa,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#a796c4;font-size:14px;margin-top:8px;line-height:1.5}
+.card{background:#151020;border:1px solid #2b1e42;border-radius:18px;padding:18px}
+.btn{border:none;border-radius:14px;padding:16px 18px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;color:#fff;width:100%}
+.btn.main{background:linear-gradient(90deg,#7c3aed,#d946ef);box-shadow:0 8px 24px rgba(124,58,237,.35)}
+.btn.ghost{background:transparent;border:1.5px solid #4c3a75;color:#d9c9f5}
+.btn:active{transform:scale(.98)}
+input,textarea{width:100%;background:#0e0a18;border:1px solid #35264f;border-radius:12px;color:#efe9f7;font-family:inherit;font-size:15px;padding:13px 14px;outline:none}
+input:focus,textarea:focus{border-color:#8b5cf6}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#1d1430;border:1px solid #3a2a58;color:#cbb8ee;font-size:13px;padding:8px 13px;border-radius:999px;cursor:pointer}
+.chip.sel{background:linear-gradient(90deg,#7c3aed,#d946ef);border-color:transparent;color:#fff;font-weight:600}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 10px;flex-shrink:0}
+.top .back{background:#1d1430;border:1px solid #3a2a58;color:#cbb8ee;border-radius:10px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:14px}
+.top h2{font-size:18px;font-weight:800;letter-spacing:.5px;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{width:66px}
+#histo{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.hitem{background:#151020;border:1px solid #2b1e42;border-radius:14px;padding:14px 16px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.hitem .ht{flex:1;min-width:0}.hitem .ht b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hitem .ht span{color:#8f7db3;font-size:12px}
+.hitem .hx{background:none;border:none;color:#6b5a8c;font-size:18px;cursor:pointer;padding:6px}
+#chatlog{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px 10px;scroll-behavior:smooth}
+.msg{max-width:82%;padding:12px 15px;border-radius:18px;font-size:15px;line-height:1.55;white-space:pre-wrap;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.msg.a{align-self:flex-start;background:#1a1229;border:1px solid #32244d;border-left:3px solid #8b5cf6;border-top-left-radius:6px}
+.msg.u{align-self:flex-end;background:linear-gradient(135deg,#7c3aed,#c026d3);border-top-right-radius:6px;box-shadow:0 4px 14px rgba(124,58,237,.3)}
+.msg.sys{align-self:center;background:none;border:none;color:#8f7db3;font-size:12px;text-align:center}
+.chiprow{align-self:flex-start;display:flex;gap:8px;flex-wrap:wrap;max-width:88%}
+.schip{background:#1d1430;border:1px solid #4c3a75;color:#cdbcf0;font-size:13px;padding:8px 12px;border-radius:999px;cursor:pointer;animation:pop .2s ease}
+.schip:active{background:#2a1d45}
+.bar{display:flex;gap:8px;padding:10px 0 max(10px,env(safe-area-inset-bottom));flex-shrink:0}
+.bar input{flex:1}
+.bar .send{width:52px;border:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#d946ef);color:#fff;font-size:20px;cursor:pointer}
+.typing{align-self:flex-start;display:flex;gap:5px;background:#1a1229;border:1px solid #32244d;padding:14px 16px;border-radius:18px;border-top-left-radius:6px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#a78bfa;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.err{color:#fda4af;font-size:13px;margin-top:8px}
+.loadov{position:fixed;inset:0;background:rgba(10,6,18,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:50;text-align:center;padding:30px}
+.loadov.on{display:flex}
+.spin{width:46px;height:46px;border-radius:50%;border:3px solid #2b1e42;border-top-color:#d946ef;animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#loadtxt{color:#a78bfa;font-size:15px;min-height:22px}
+small.err{display:block}
+</style>
+</head>
+<body>
+<div id="setup" class="screen on"><div class="wrap" style="justify-content:center">
+ <h1>STORY<span class="g">WIRE</span></h1>
+ <p class="sub">Text your way through living stories. One free Google AI Studio key powers the narrator: aistudio.google.com/apikey, stored on this device only.</p>
+ <div class="card" style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
+  <input id="kin" type="password" placeholder="Paste your Gemini API key" autocomplete="off">
+  <button class="btn main" id="ksave">CONNECT THE NARRATOR</button>
+  <small class="err" id="kerr"></small>
+ </div>
+</div></div>
+
+<div id="home" class="screen"><div class="wrap">
+ <div style="padding:22px 0 6px"><h1>STORY<span class="g">WIRE</span></h1><p class="sub">Pick how your story starts. Then text the AI and take it anywhere.</p></div>
+ <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+  <button class="btn main" id="aiplot" style="text-align:left;padding:20px">✨ START WITH AN AI PLOT<span style="display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:4px">the AI dream up a world and opening scene</span></button>
+  <button class="btn ghost" id="mystory" style="text-align:left;padding:20px">✍️ START WITH MY STORY<span style="display:block;font-weight:400;font-size:13px;opacity:.75;margin-top:4px">you write the premise, the AI sets the scene</span></button>
+ </div>
+ <div class="card" id="plotbox" style="display:none;margin-top:14px">
+  <div class="chips" id="genres"></div>
+  <button class="btn main" id="genplot" style="margin-top:14px">DREAM UP MY STORY</button>
+ </div>
+ <div class="card" id="mystorybox" style="display:none;margin-top:14px;flex-direction:column;gap:12px">
+  <textarea id="premise" rows="4" placeholder="Your story idea: 'I wake up with the powers of every superhero, but a secret agency noticed...'"></textarea>
+  <button class="btn main" id="genmine">SET THE SCENE</button>
+ </div>
+ <div style="margin:22px 0 10px;font-size:13px;color:#8f7db3;letter-spacing:2px">MY STORIES</div>
+ <div id="histo"></div>
+ <button class="btn ghost" id="gear" style="margin-top:10px">⚙️ AI KEY</button>
+</div></div>
+
+<div id="chat" class="screen"><div class="wrap">
+ <div class="top"><button class="back" id="back">‹ STORIES</button><h2 id="ctitle">STORY</h2><div class="sp"></div></div>
+ <div id="chatlog"></div>
+ <div class="chiprow" id="chips" style="padding-bottom:4px"></div>
+ <div class="bar"><input id="say" placeholder="What do you do?" autocomplete="off"><button class="send" id="go">➤</button></div>
+</div></div>
+
+<div class="loadov" id="loadov"><div class="spin"></div><div id="loadtxt"></div></div>
+
+<script>
+"use strict";
+var LS=window.localStorage,canvasOK=true;
+function jget(k,d){try{var v=LS.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function jset(k,v){try{LS.setItem(k,JSON.stringify(v))}catch(e){}}
+var KEY=jget('sw_key',''),MODELS=jget('sw_models',[]),MODEL=jget('sw_model','');
+var FALLBACK=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.5-flash','gemini-3.1-flash-lite','gemini-flash-latest','gemini-2.5-flash'];
+var GENRES=['Surprise me','Fantasy','Sci-Fi','Horror','Mystery','Romance','Adventure','Comedy','Superhero','Survival','Heist','Cyberpunk'];
+var $=function(i){return document.getElementById(i)};
+var CUR=null,selGenre='Surprise me';
+
+function scr(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});$(id).classList.add('on');}
+function show(on,txt){$('loadov').classList.toggle('on',!!on);if(txt)$('loadtxt').textContent=txt;}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+
+function candidates(){
+ var out=[],i;
+ if(MODEL)out.push(MODEL);
+ for(i=0;i<MODELS.length;i++)out.push(MODELS[i]);
+ for(i=0;i<FALLBACK.length;i++)out.push(FALLBACK[i]);
+ var seen={},u=[];for(i=0;i<out.length;i++)if(!seen[out[i]]){seen[out[i]]=1;u.push(out[i])}
+ return u;
+}
+function parseJSON(t){
+ t=String(t).replace(/^```(?:json)?/i,'').replace(/```\s*$/,'').trim();
+ var s=t.indexOf('{'),e=t.lastIndexOf('}');
+ if(s>0||e>=0&&e<t.length-1)t=t.slice(s,e+1);
+ return JSON.parse(t);
+}
+function callAI(sys,msgs,jsonMode){
+ var cands=candidates(),i=0;
+ function attempt(){
+  if(i>=cands.length)return Promise.reject(new Error('The narrator is unreachable right now (all models refused). Check your AI key in ⚙️ and try again.'));
+  var m=cands[i++];
+  var body={systemInstruction:{parts:[{text:sys}]},contents:msgs,generationConfig:{temperature:0.95,maxOutputTokens:1200}};
+  if(jsonMode)body.generationConfig.responseMimeType='application/json';
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){return r.json().then(function(j){return {ok:r.ok,st:r.status,j:j}})})
+  .then(function(res){
+   if(!res.ok)throw {status:res.st,msg:(res.j.error&&res.j.error.message)||''};
+   var parts=(res.j.candidates&&res.j.candidates[0]&&res.j.candidates[0].content&&res.j.candidates[0].content.parts)||[];
+   var txt=parts.map(function(p){return p.text||''}).join('');
+   if(!txt)throw {status:0,msg:'empty'};
+   if(m!==MODEL){MODEL=m;jset('sw_model',m)}
+   return txt;
+  }).catch(function(e){
+   if(e&&typeof e.status==='number'&&(e.status===400&&/API key/i.test(e.msg||'')))throw new Error('Google rejected your AI key. Open ⚙️ and re-paste it.');
+   return attempt();
+  });
+ }
+ return attempt();
+}
+function validateKey(){
+ var k=$('kin').value.trim();$('kerr').textContent='';
+ if(!k){$('kerr').textContent='Paste a key first.';return}
+ fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(k))
+ .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+ .then(function(res){
+  if(!res.ok){$('kerr').textContent='Google said no: '+((res.j.error&&res.j.error.message)||'bad key');return}
+  var list=[];
+  (res.j.models||[]).forEach(function(mm){
+   var n=(mm.name||'').replace('models/','');
+   var ok=(mm.supportedGenerationMethods||[]).indexOf('generateContent')>=0;
+   var bad=/image|tts|audio|live|video|veo|imagen|embedding|aqa|thinking/i.test(n);
+   if(ok&&n.indexOf('flash')>=0&&!bad)list.push(n);
+  });
+  list.sort();
+  if(!list.length){$('kerr').textContent='No text models on this key.';return}
+  KEY=k;MODELS=list;MODEL='';jset('sw_key',k);jset('sw_models',list);jset('sw_model','');
+  toHome();
+ }).catch(function(){$('kerr').textContent='Network hiccup, try again.'});
+}
+function buildContents(msgs){
+ var h=msgs.slice(-24),out=[],i;
+ for(i=0;i<h.length;i++)out.push({role:h[i].u?'user':'model',parts:[{text:h[i].t}]});
+ if(out.length&&out[0].role!=='user')out.unshift({role:'user',parts:[{text:'(keep the story going)'}]});
+ return out;
+}
+function renderHist(){
+ var box=$('histo');box.innerHTML='';
+ var hs=jget('sw_hist',[]);
+ if(!hs.length){box.innerHTML='<div style="color:#5d4d7d;font-size:14px;padding:8px 2px">No stories yet. Your saved ones land here.</div>';return}
+ hs.forEach(function(h,idx){
+  var d=document.createElement('div');d.className='hitem';
+  d.innerHTML='<div class="ht"><b>'+esc(h.title)+'</b><span>'+esc(h.meta)+'</span></div><button class="hx" data-x="'+idx+'">✕</button>';
+  d.addEventListener('click',function(e){
+   if(e.target.dataset.x!==undefined)return;
+   CUR=hs[idx];openChat();
+  });
+  d.querySelector('.hx').addEventListener('click',function(e){
+   e.stopPropagation();
+   hs.splice(idx,1);jset('sw_hist',hs);renderHist();
+  });
+  box.appendChild(d);
+ });
+}
+function saveChat(){
+ if(!CUR)return;
+ var hs=jget('sw_hist',[]),i;
+ for(i=0;i<hs.length;i++)if(hs[i].id===CUR.id)hs.splice(i,1);
+ CUR.ts=Date.now();
+ CUR.meta=(CUR.genre?CUR.genre+' · ':'')+CUR.msgs.length+' texts';
+ hs.unshift(CUR);jset('sw_hist',hs.slice(0,30));
+}
+function newChat(title,genre,premise){
+ CUR={id:'c'+Date.now(),title:title||'Untitled story',genre:genre||'',premise:premise||'',msgs:[]};
+}
+function openChat(){
+ $('ctitle').textContent=CUR.title;
+ var log=$('chatlog');log.innerHTML='';
+ CUR.msgs.forEach(function(m){addMsg(m.r,m.t,true)});
+ renderChips();scrollLog();
+ scr('chat');
+}
+function addMsg(r,t,quiet){
+ var d=document.createElement('div');d.className='msg '+(r==='u'?'u':'a');
+ d.textContent=t;$('chatlog').appendChild(d);
+ if(!quiet)scrollLog();
+ return d;
+}
+function addSys(t){var d=document.createElement('div');d.className='msg sys';d.textContent=t;$('chatlog').appendChild(d);scrollLog();}
+function scrollLog(){var l=$('chatlog');requestAnimationFrame(function(){l.scrollTop=l.scrollHeight})}
+function renderChips(){
+ var box=$('chips');box.innerHTML='';
+ var last=null,i;
+ for(i=CUR.msgs.length-1;i>=0;i--)if(CUR.msgs[i].r==='a'){last=CUR.msgs[i];break}
+ if(!last||!last.s||!last.s.length)return;
+ last.s.forEach(function(s){
+  var b=document.createElement('div');b.className='schip';b.textContent=s;
+  b.addEventListener('click',function(){$('say').value=s;$('say').focus()});
+  box.appendChild(b);
+ });
+}
+var TYPING=null;
+function typingOn(){
+ TYPING=document.createElement('div');TYPING.className='typing';TYPING.innerHTML='<i></i><i></i><i></i>';
+ $('chatlog').appendChild(TYPING);scrollLog();
+}
+function typingOff(){if(TYPING){TYPING.remove();TYPING=null}}
+
+var CHAT_SYS='You run an interactive text-story chat, like Polybuzz. The player is the protagonist; you voice the narrator and EVERY other character. Setting: [SET]. RULES: reply in 1-3 short vivid paragraphs, under 110 words, present tense; use dialogue when characters speak; drive the plot with small surprises; end EVERY reply with a hook (a question, a choice, or something happening). NEVER write the player\'s words, decisions, dialogue or feelings. Stay inside the story world; if the player tries something wild or off-script, fold it back in creatively instead of refusing. Return ONLY JSON: {"reply":"your story text","suggestions":["3 short example actions the player could take next, max 7 words each"]}.';
+function chatSys(){
+ var s='Title: '+CUR.title+'. '+(CUR.genre?'Genre: '+CUR.genre+'. ':'')+(CUR.premise?'Player premise: '+CUR.premise+'. ':'');
+ return CHAT_SYS.replace('[SET]',s);
+}
+function send(){
+ var t=$('say').value.trim();if(!t||!CUR)return;
+ $('say').value='';$('chips').innerHTML='';
+ CUR.msgs.push({r:'u',t:t});
+ addMsg('u',t);saveChat();
+ sendAI();
+}
+function sendAI(){
+ typingOn();var cyc=0;
+ var spins=['the narrator thinks...','fate is shuffling...','the plot thickens...','writing your next scene...'];
+ show(true,spins[0]);
+ var iv=setInterval(function(){cyc++;$('loadtxt').textContent=spins[cyc%spins.length]},1400);
+ callAI(chatSys(),buildContents(CUR.msgs),true).then(function(txt){
+  var out;
+  try{out=parseJSON(txt)}catch(e){out={reply:txt.trim(),suggestions:[]}}
+  if(!out.reply)throw new Error('empty');
+  var m={r:'a',t:out.reply,s:(out.suggestions||[]).slice(0,3).filter(function(x){return typeof x==='string'&&x.trim()})};
+  CUR.msgs.push(m);saveChat();
+  typingOff();show(false);
+  addMsg('a',m.t);renderChips();scrollLog();
+ }).catch(function(e){
+  typingOff();show(false);clearInterval(iv);
+  addSys((e&&e.message)?e.message:'Something went sideways. Try again.');
+ }).finally(function(){clearInterval(iv)});
+}
+function genPlot(genre,premise){
+ var sys,msg;
+ if(premise){
+  sys='You write story openings for an interactive text game. The player gives a premise in triple quotes. Return ONLY JSON {"title":"catchy, max 5 words","opening":"set the first scene: 2-4 short vivid sentences, second person, present tense, introduce where they are and one hook that demands their response"}.';
+  msg='"""\n'+premise+'\n"""';
+ }else{
+  sys='You invent openings for interactive text stories. Genre: [G]. Return ONLY JSON {"title":"catchy, max 5 words","opening":"the first scene: 2-4 short vivid sentences, second person, present tense, a situation with tension, ending on a hook addressed at the player"}. Be original, no trademarked characters.';
+  msg='Genre: '+genre+'. Give me a great one.';
+ }
+ show(true,'dreaming up a world...');
+ callAI(sys,[{role:'user',parts:[{text:msg}]}],true).then(function(txt){
+  var out=parseJSON(txt);
+  if(!out.title||!out.opening)throw new Error('empty');
+  newChat(out.title,premise?'Your story':genre,premise||'');
+  CUR.msgs.push({r:'u',t:'(the story begins)'});
+  CUR.msgs.push({r:'a',t:out.opening,s:['look around','who is here with me?','what do I do first?']});
+  saveChat();show(false);openChat();
+ }).catch(function(e){show(false);alert((e&&e.message)||'Could not dream up a story. Try again.')});
+}
+function boot(){
+ $('genres').innerHTML='';
+ GENRES.forEach(function(g){
+  var c=document.createElement('div');c.className='chip'+(g===selGenre?' sel':'');c.textContent=g;
+  c.addEventListener('click',function(){
+   selGenre=g;
+   document.querySelectorAll('#genres .chip').forEach(function(x){x.classList.remove('sel')});
+   c.classList.add('sel');
+  });
+  $('genres').appendChild(c);
+ });
+ renderHist();
+ if(KEY&&MODELS.length)toHome();else scr('setup');
+}
+function toHome(){renderHist();scr('home')}
+$('ksave').addEventListener('click',validateKey);
+$('gear').addEventListener('click',function(){$('kin').value=KEY;scr('setup')});
+$('aiplot').addEventListener('click',function(){$('plotbox').style.display='block';$('mystorybox').style.display='none';$('plotbox').scrollIntoView({behavior:'smooth'})});
+$('mystory').addEventListener('click',function(){$('mystorybox').style.display='flex';$('plotbox').style.display='none';$('mystorybox').scrollIntoView({behavior:'smooth'})});
+$('genplot').addEventListener('click',function(){genPlot(selGenre,'')});
+$('genmine').addEventListener('click',function(){
+ var p=$('premise').value.trim();
+ if(!p){$('premise').focus();return}
+ genPlot('',p);
+});
+$('back').addEventListener('click',function(){saveChat();toHome()});
+$('go').addEventListener('click',send);
+$('say').addEventListener('keydown',function(e){if(e.key==='Enter')send()});
+boot();
+if(location.hash==='#selftest'){
+ var res=[];
+ try{var mc=buildContents([{u:1,t:'a'},{r:'a',t:'b',u:0},{r:'a',t:'c',u:0}]);res.push('firstUser:'+(mc[0].role==='user'?'ok':'FAIL'))}catch(e){res.push('firstUser:FAIL')}
+ try{var j=parseJSON('```json\n{"reply":"hi","suggestions":["x"]}\n```');res.push('json:'+(j.reply==='hi'?'ok':'FAIL'))}catch(e){res.push('json:FAIL')}
+ try{var h=[{id:'t',title:'T',meta:'m',msgs:[]}];jset('sw_hist',h);res.push('hist:'+(jget('sw_hist',[])[0].title==='T'?'ok':'FAIL'))}catch(e){res.push('hist:FAIL')}
+ var seen={},dd=candidates().filter(function(x){if(seen[x])return false;seen[x]=1;return true}).length===candidates().length;
+ res.push('dedup:'+(dd?'ok':'FAIL'));
+ document.title=res.join(' ')==='firstUser:ok json:ok hist:ok dedup:ok'?'SELFTEST PASS':'SELFTEST FAIL';
+}
+</script>
+</body>
+</html>
