@@ -108,7 +108,7 @@ var KEY=jget('sw_key',''),MODELS=jget('sw_models',[]),MODEL=jget('sw_model','');
 var FALLBACK=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.5-flash','gemini-3.1-flash-lite','gemini-flash-latest','gemini-2.5-flash'];
 var GENRES=['Surprise me','Fantasy','Sci-Fi','Horror','Mystery','Romance','Adventure','Comedy','Superhero','Survival','Heist','Cyberpunk'];
 var $=function(i){return document.getElementById(i)};
-var CUR=null,selGenre='Surprise me';
+var CUR=null,selGenres=['Surprise me'];
 
 function scr(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});$(id).classList.add('on');}
 function show(on,txt){$('loadov').classList.toggle('on',!!on);if(txt)$('loadtxt').textContent=txt;}
@@ -271,18 +271,23 @@ function sendAI(){
 }
 function genPlot(genre,premise){
  var sys,msg;
+ var glabel;
+ if(Array.isArray(genre)){
+  var real=genre.filter(function(x){return x!=='Surprise me'});
+  glabel=real.length?real.join(' + '):'any genre you choose';
+ }else glabel=genre;
  if(premise){
   sys='You write story openings for an interactive text game. The player gives a premise in triple quotes. Return ONLY JSON {"title":"catchy, max 5 words","opening":"set the first scene: 2-4 short vivid sentences, second person, present tense, introduce where they are and one hook that demands their response"}.';
   msg='"""\n'+premise+'\n"""';
  }else{
   sys='You invent openings for interactive text stories. Genre: [G]. Return ONLY JSON {"title":"catchy, max 5 words","opening":"the first scene: 2-4 short vivid sentences, second person, present tense, a situation with tension, ending on a hook addressed at the player"}. Be original, no trademarked characters.';
-  msg='Genre: '+genre+'. Give me a great one.';
+  msg='Genre: '+glabel+'. Give me a great one.'+(real?' Blend all the picked genres into one seamless story.':'');
  }
  show(true,'dreaming up a world...');
  callAI(sys,[{role:'user',parts:[{text:msg}]}],true).then(function(txt){
   var out=parseJSON(txt);
   if(!out.title||!out.opening)throw new Error('empty');
-  newChat(out.title,premise?'Your story':genre,premise||'');
+  newChat(out.title,premise?'Your story':glabel,premise||'');
   CUR.msgs.push({r:'u',t:'(the story begins)'});
   CUR.msgs.push({r:'a',t:out.opening,s:['look around','who is here with me?','what do I do first?']});
   saveChat();show(false);openChat();
@@ -291,11 +296,16 @@ function genPlot(genre,premise){
 function boot(){
  $('genres').innerHTML='';
  GENRES.forEach(function(g){
-  var c=document.createElement('div');c.className='chip'+(g===selGenre?' sel':'');c.textContent=g;
+  var c=document.createElement('div');c.className='chip'+(selGenres.indexOf(g)>=0?' sel':'');c.textContent=g;
   c.addEventListener('click',function(){
-   selGenre=g;
-   document.querySelectorAll('#genres .chip').forEach(function(x){x.classList.remove('sel')});
-   c.classList.add('sel');
+   var i=selGenres.indexOf(g);
+   if(g==='Surprise me'){selGenres=['Surprise me'];}
+   else{
+    if(i>=0)selGenres.splice(i,1);
+    else{selGenres=selGenres.filter(function(x){return x!=='Surprise me'});selGenres.push(g);}
+    if(!selGenres.length)selGenres=['Surprise me'];
+   }
+   document.querySelectorAll('#genres .chip').forEach(function(x){x.classList.toggle('sel',selGenres.indexOf(x.textContent)>=0)});
   });
   $('genres').appendChild(c);
  });
@@ -307,7 +317,7 @@ $('ksave').addEventListener('click',validateKey);
 $('gear').addEventListener('click',function(){$('kin').value=KEY;scr('setup')});
 $('aiplot').addEventListener('click',function(){$('plotbox').style.display='block';$('mystorybox').style.display='none';$('plotbox').scrollIntoView({behavior:'smooth'})});
 $('mystory').addEventListener('click',function(){$('mystorybox').style.display='flex';$('plotbox').style.display='none';$('mystorybox').scrollIntoView({behavior:'smooth'})});
-$('genplot').addEventListener('click',function(){genPlot(selGenre,'')});
+$('genplot').addEventListener('click',function(){genPlot(selGenres,'')});
 $('genmine').addEventListener('click',function(){
  var p=$('premise').value.trim();
  if(!p){$('premise').focus();return}
