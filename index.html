@@ -293,20 +293,21 @@ function genPlot(genre,premise){
   saveChat();show(false);openChat();
  }).catch(function(e){show(false);alert((e&&e.message)||'Could not dream up a story. Try again.')});
 }
+function pickGenre(g){
+ var i=selGenres.indexOf(g);
+ if(g==='Surprise me'){selGenres=['Surprise me'];}
+ else{
+  if(i>=0)selGenres.splice(i,1);
+  else{selGenres=selGenres.filter(function(x){return x!=='Surprise me'});selGenres.push(g);}
+  if(!selGenres.length)selGenres=['Surprise me'];
+ }
+ document.querySelectorAll('#genres .chip').forEach(function(x){x.classList.toggle('sel',selGenres.indexOf(x.textContent)>=0)});
+}
 function boot(){
  $('genres').innerHTML='';
  GENRES.forEach(function(g){
   var c=document.createElement('div');c.className='chip'+(selGenres.indexOf(g)>=0?' sel':'');c.textContent=g;
-  c.addEventListener('click',function(){
-   var i=selGenres.indexOf(g);
-   if(g==='Surprise me'){selGenres=['Surprise me'];}
-   else{
-    if(i>=0)selGenres.splice(i,1);
-    else{selGenres=selGenres.filter(function(x){return x!=='Surprise me'});selGenres.push(g);}
-    if(!selGenres.length)selGenres=['Surprise me'];
-   }
-   document.querySelectorAll('#genres .chip').forEach(function(x){x.classList.toggle('sel',selGenres.indexOf(x.textContent)>=0)});
-  });
+  c.addEventListener('click',function(){pickGenre(g)});
   $('genres').appendChild(c);
  });
  renderHist();
@@ -334,7 +335,13 @@ if(location.hash==='#selftest'){
  try{var h=[{id:'t',title:'T',meta:'m',msgs:[]}];jset('sw_hist',h);res.push('hist:'+(jget('sw_hist',[])[0].title==='T'?'ok':'FAIL'))}catch(e){res.push('hist:FAIL')}
  var seen={},dd=candidates().filter(function(x){if(seen[x])return false;seen[x]=1;return true}).length===candidates().length;
  res.push('dedup:'+(dd?'ok':'FAIL'));
- document.title=res.join(' ')==='firstUser:ok json:ok hist:ok dedup:ok'?'SELFTEST PASS':'SELFTEST FAIL';
+ var gok=false;
+ try{selGenres=['Surprise me'];pickGenre('Fantasy');
+  var ok1=selGenres.join()==='Fantasy';pickGenre('Horror');
+  var ok2=selGenres.join()==='Fantasy,Horror';pickGenre('Fantasy');
+  var ok3=selGenres.join()==='Horror';gok=ok1&&ok2&&ok3}catch(e){}
+ res.push('genre:'+(gok?'ok':'FAIL'));
+ document.title=res.join(' ')==='firstUser:ok json:ok hist:ok dedup:ok genre:ok'?'SELFTEST PASS':'SELFTEST FAIL';
 }
 </script>
 </body>
